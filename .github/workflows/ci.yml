@@ -1,0 +1,31 @@
+﻿name: Public Showcase Validation
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  static-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Verify required files
+        run: |
+          for file in index.html studio.html app.js flows.js studio.js styles.css studio.css ra-original.png README.md; do
+            test -f "$file" || exit 1
+          done
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check flows.js
+          node --check studio.js

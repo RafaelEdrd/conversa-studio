@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Conversa Studio — Rafael Analyst</title>
+  <meta name="description" content="Demonstração de jornadas de atendimento com fluxos, prioridade e base de conhecimento.">
+  <link rel="stylesheet" href="styles.css">
+  <script src="flows.js" defer></script><script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <aside class="rail">
+      <a class="brand" href="https://rafaelanalyst.com.br/" target="_blank" rel="noopener"><img class="monogram" src="ra-original.png" alt="RA"><span>RAFAEL<br>ANALYST</span></a>
+      <div class="rail-label">CONVERSA STUDIO / 01</div>
+      <h1>Conversas com<br><em>estrutura.</em></h1>
+      <p class="intro">Uma amostra de como fluxos, regras de negócio e conhecimento aprovado trabalham juntos em um atendimento.</p>
+      <div class="section-label">CENÁRIO</div>
+      <div id="scenarios" class="scenario-list"></div>
+      <div class="rail-note"><span class="dot"></span> Ambiente demonstrativo<br><small>Sem clientes, mensagens ou integrações reais.</small></div>
+    </aside>
+    <main class="workspace">
+      <header class="topbar"><div><span class="eyebrow">AMBIENTE DE SIMULAÇÃO</span><h2>Atendimento inteligente, decisões explícitas.</h2></div><a class="chip" href="studio.html">Painel de gestão ↗</a></header>
+      <div class="columns">
+        <section class="chat-panel" aria-label="Simulador de conversa">
+          <div class="panel-head"><div class="avatar"><img src="ra-original.png" alt="" width="30" height="20"></div><div><strong>Rafael Analyst</strong><small>Assistente de demonstração</small></div><span class="online"><span class="dot"></span> Simulação ativa</span></div>
+          <div class="transcript" id="transcript" role="log" aria-live="polite"></div>
+          <div id="choices" class="choices" aria-label="Opções disponíveis"></div>
+          <form id="text-form" class="composer"><input id="chat-input" maxlength="200" aria-label="Mensagem de teste" placeholder="Escreva 'recall' ou escolha uma opção..."><button type="submit">Enviar <span aria-hidden="true">↗</span></button></form>
+          <div class="chat-footer"><span>Nenhuma mensagem será enviada.</span><button id="reset" type="button">Reiniciar conversa ↺</button></div>
+        </section>
+        <aside class="inspector"><section class="block"><div class="block-top"><span class="section-label">ORQUESTRAÇÃO</span><span class="chip">Determinística</span></div><h3>Etapa atual</h3><p class="step" id="step">Iniciando...</p><div class="rule"><div>REGRA DE NEGÓCIO</div><p id="rule">Carregando regra...</p></div><div id="state" class="state-list"></div></section><section class="block knowledge"><div class="block-top"><span class="section-label">BASE DE CONHECIMENTO</span><span class="chip">Aprovada</span></div><h3>Consulta assistida</h3><form id="kb-form" class="kb-search"><input id="kb-query" placeholder="Ex.: acesso, agenda..." aria-label="Buscar conhecimento"><button type="submit" aria-label="Buscar">⌕</button></form><div id="kb-results" class="kb-results"></div></section><section class="block"><span class="section-label">LIMITES DA DEMONSTRAÇÃO</span><ul class="restrictions"><li>Sem IA generativa ou coleta de documentos.</li><li>Sem atendimento humano conectado.</li><li>Sem acesso a sistemas de clientes.</li><li>Integrações apenas em implantação contratada.</li></ul></section></aside>
+      </div>
+      <footer class="footer"><span>RAFAEL ANALYST / LABORATÓRIO DE ENGENHARIA</span><span>Fluxos · Regras · Evidências</span></footer>
+    </main>
+  </div>
+</body>
+</html>
