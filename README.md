@@ -1,5 +1,7 @@
 ﻿# Conversa Studio
 
+[![CI](https://github.com/RafaelEdrd/conversa-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/RafaelEdrd/conversa-studio/actions/workflows/ci.yml)
+
 Demonstração interativa de jornadas de atendimento, regras de negócio e gestão de conteúdo.
 
 Projeto independente desenvolvido para o portfólio Rafael Analyst.
