@@ -1,0 +1,14 @@
+{
+  "name": "conversa-studio",
+  "version": "1.0.0-rc.1",
+  "private": true,
+  "type": "module",
+  "description": "Vitrine estatica e deterministica de jornadas de atendimento (dados ficticios).",
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\"",
+    "check": "node --check app.js && node --check flows.js && node --check studio.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

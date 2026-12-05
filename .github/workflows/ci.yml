@@ -1,4 +1,4 @@
-﻿name: Public Showcase Validation
+name: Public Showcase Validation
 
 on:
   push:
@@ -25,7 +25,7 @@ jobs:
           done
 
       - name: Check JavaScript syntax
-        run: |
-          node --check app.js
-          node --check flows.js
-          node --check studio.js
+        run: npm run check
+
+      - name: Run flow tests
+        run: npm test
