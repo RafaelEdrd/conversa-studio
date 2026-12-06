@@ -1,28 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
-import vm from 'node:vm';
+import { carregarFlows, carregarMotor } from './load.mjs';
 
-// Executa o flows.js real no mesmo formato do navegador (window.RA_DEMO_FLOWS),
-// para o teste validar o dado publicado, nao uma reimplementacao dele.
-const aqui = dirname(fileURLToPath(import.meta.url));
-const fonte = readFileSync(join(aqui, '..', 'flows.js'), 'utf8');
-const contexto = { window: {} };
-vm.runInNewContext(fonte, contexto);
-const FLOWS = contexto.window.RA_DEMO_FLOWS;
-
+const FLOWS = carregarFlows();
+const motor = carregarMotor();
 const TERMINAIS_VALIDOS = new Set(['completed', 'handoff_pending']);
-
-// Unica regra de transicao copiada do app.js: as opcoes de um no ativo sao as
-// proprias opcoes, mais a prioridade global reinjetada quando ela nao esta presente.
-function opcoesEfetivas(flow, node) {
-  const options = [...(node.options || [])];
-  const priority = flow.global_priority;
-  if (priority && !options.some(o => o.id === priority.id)) options.push(priority);
-  return options;
-}
 
 test('todo fluxo tem id coerente e um no de inicio valido', () => {
   const ids = Object.keys(FLOWS);
@@ -77,8 +59,8 @@ test('todo no e alcancavel a partir do start', () => {
     const fila = [flow.start];
     while (fila.length) {
       const atual = fila.pop();
-      for (const option of opcoesEfetivas(flow, flow.nodes[atual])) {
-        if (option.next && !vistos.has(option.next)) { vistos.add(option.next); fila.push(option.next); }
+      for (const option of motor.optionsFor(flow, flow.nodes[atual])) {
+        if (!vistos.has(option.next)) { vistos.add(option.next); fila.push(option.next); }
       }
     }
     for (const nodeId of Object.keys(flow.nodes)) {
@@ -94,7 +76,7 @@ test('toda jornada termina em no terminal, sem ciclo infinito', () => {
       const node = flow.nodes[nodeId];
       if (node.terminal) return;
       assert.ok(profundidade <= limite, `caminho longo demais (ciclo?) em ${id} desde ${nodeId}`);
-      for (const option of opcoesEfetivas(flow, node)) {
+      for (const option of motor.optionsFor(flow, node)) {
         if (noCaminho.has(option.next)) continue;
         caminhar(option.next, profundidade + 1, new Set([...noCaminho, option.next]));
       }
@@ -113,7 +95,7 @@ test('recall interrompe a triagem de servicos e pede atendimento humano', () => 
   assert.ok(!recall.options || recall.options.length === 0, 'recall nao deve pedir mais dados');
   for (const [nodeId, node] of Object.entries(servicos.nodes)) {
     if (node.terminal) continue;
-    const alcancaRecall = opcoesEfetivas(servicos, node).some(o => o.next === 'recall');
+    const alcancaRecall = motor.optionsFor(servicos, node).some(o => o.next === 'recall');
     assert.ok(alcancaRecall, `recall deveria estar disponivel no no ${nodeId}`);
   }
 });
