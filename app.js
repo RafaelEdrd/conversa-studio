@@ -2,6 +2,8 @@
   'use strict';
   const sampleFlows = window.RA_DEMO_FLOWS;
   if (!sampleFlows) return;
+  const engine = window.RA_ENGINE;
+  if (!engine) return;
   const $ = id => document.getElementById(id);
   const make = (tag, name = '', label) => {
     const element = document.createElement(tag);
@@ -53,11 +55,7 @@
   }
   function staticStart(flowId) {
     const flow=sampleFlows[flowId];state.flowId=flowId;state.model=flow;
-    state.nodeId=flow.start;state.fields={};state.status='active';
-    state.messages=[{sender:'assistant',content:flow.nodes[flow.start].text}];
-    const priority=flow.global_priority;
-    state.options=[...(flow.nodes[flow.start].options||[])];
-    if(priority&&!state.options.some(option=>option.id===priority.id))state.options.push(priority);
+    Object.assign(state,engine.start(flow));
     render();
   }
   async function start(flowId=state.flowId) {
@@ -97,17 +95,10 @@
       finally {state.busy=false;renderOptions();}
       return;
     }
-    const flow=state.model;
-    state.messages.push({sender:'visitor',content:option.label});
-    if(option.field)state.fields[option.field]=option.value;
-    state.nodeId=option.next;
-    const node=flow.nodes[state.nodeId];
-    state.messages.push({sender:'assistant',content:node.text});
-    state.status=node.terminal||'active';
-    state.options=[...(node.options||[])];
-    const priority=flow.global_priority;
-    if(state.status==='active'&&priority&&!state.options.some(item=>item.id===priority.id))state.options.push(priority);
-    render();
+    try {
+      Object.assign(state,engine.advance(state.model,state,option));
+      render();
+    } catch(error){showError(error.message);}
   }
   async function knowledge() {
     const query=$('kb-query').value.trim();if(query.length<2)return;
@@ -120,11 +111,7 @@
         result=(await response.json()).articles;
       } catch(error){target.append(make('p','empty',`Falha ao consultar a base: ${error.message}`));return;}
     }else{
-      const terms=query.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/\W+/).filter(term=>term.length>2);
-      result=articles.map(item=>{
-        const hay=(item.title+' '+item.tags+' '+item.body).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-        return {...item,score:terms.filter(term=>hay.includes(term)).length};
-      }).filter(item=>item.score).sort((a,b)=>b.score-a.score).slice(0,3);
+      result=engine.searchArticles(articles,query);
     }
     if(!result.length){target.append(make('p','empty','Nenhum artigo publicado correspondente. Não geramos resposta sem fonte.'));return;}
     for(const item of result){
@@ -143,10 +130,8 @@
     event.preventDefault();const input=$('chat-input');const value=input.value.trim();input.value='';
     if(!value)return;
     if(state.status!=='active'){showError('A simulação terminou. Reinicie para testar outra jornada.');return;}
-    if(state.flowId==='servicos'&&/\brecall\b/i.test(value)){
-      const option=state.options.find(item=>item.id==='recall');
-      if(option)choose(option);else showError('A regra de prioridade está indisponível.');return;
-    }
+    const priority=engine.findPriorityOption(state.model,state.options,value);
+    if(priority){choose(priority);return;}
     showError('Esta jornada aceita apenas escolhas previamente definidas. Não envie dados pessoais.');
   });
   staticStart(state.flowId);

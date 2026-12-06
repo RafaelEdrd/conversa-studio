@@ -3,6 +3,8 @@
   const $=id=>document.getElementById(id);
   const element=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;};
   const clone=value=>JSON.parse(JSON.stringify(value));
+  const engine=window.RA_ENGINE;
+  if(!engine)return;
   const originals=clone(window.RA_DEMO_FLOWS);
   let flows=clone(originals),activeFlow='comercial',activeNode='start',activeArticle=0;
   let articles=[
@@ -21,11 +23,7 @@
   function renderGraph(){const flow=flows[activeFlow],graph=$('graph');graph.replaceChildren();for(const [id,node] of Object.entries(flow.nodes)){
     const button=element('button','graph-node'+(id===activeNode?' active':''));button.type='button';const destinations=(node.options||[]).map(o=>o.next);button.append(element('strong','',id),element('small','',node.text.slice(0,140)),element('div','edges',destinations.length?'→ '+[...new Set(destinations)].join(' · '):'● ESTADO FINAL'));button.addEventListener('click',()=>{activeNode=id;renderGraph();});graph.append(button);
   }const node=flow.nodes[activeNode];$('node-name').textContent=activeNode;$('node-message').value=node.text;$('node-rule').value=node.rule||'';const transitions=$('transitions');transitions.replaceChildren();for(const opt of node.options||[])transitions.append(element('div','edge-item',opt.label+' → '+opt.next));if(node.terminal)transitions.append(element('div','edge-item','Estado terminal: '+node.terminal));}
-  function validate(flow){const nodes=flow.nodes,seen=new Set(),stack=[flow.start];if(!nodes[flow.start])throw Error('Nó inicial ausente');
-    for(const [id,node] of Object.entries(nodes)){if(!node.text.trim())throw Error('Mensagem vazia em '+id);if(!node.terminal&&!(node.options||[]).length)throw Error('Nó sem transição: '+id);for(const opt of node.options||[])if(!nodes[opt.next])throw Error('Destino inexistente: '+opt.next);}
-    while(stack.length){const id=stack.pop();if(seen.has(id))continue;seen.add(id);for(const opt of nodes[id].options||[])stack.push(opt.next);}
-    const unreachable=Object.keys(nodes).filter(id=>!seen.has(id));if(unreachable.length)throw Error('Nós inalcançáveis: '+unreachable.join(', '));return Object.keys(nodes).length;
-  }
+  function validate(flow){return engine.validateFlow(flow);}
   for(const flow of Object.values(flows)){const option=element('option','',flow.title);option.value=flow.id;$('flow-select').append(option);}
   $('flow-select').addEventListener('change',()=>selectFlow($('flow-select').value));
   $('save-node').addEventListener('click',()=>{const text=$('node-message').value.trim(),rule=$('node-rule').value.trim();if(text.length<8||rule.length<8){status('Mensagem e regra precisam ter pelo menos oito caracteres.');return;}flows[activeFlow].nodes[activeNode].text=text;flows[activeFlow].nodes[activeNode].rule=rule;record('Edição de nó (simulação)',activeFlow+'/'+activeNode);renderGraph();status('Rascunho local atualizado. Nenhuma alteração foi publicada.');});
