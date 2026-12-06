@@ -20,7 +20,7 @@ jobs:
 
       - name: Verify required files
         run: |
-          for file in index.html studio.html app.js flows.js studio.js styles.css studio.css ra-original.png README.md; do
+          for file in index.html studio.html app.js engine.js flows.js studio.js styles.css studio.css ra-original.png README.md package.json; do
             test -f "$file" || exit 1
           done
 
