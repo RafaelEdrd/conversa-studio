@@ -45,10 +45,18 @@
       button.addEventListener('click',()=>choose(option));target.append(button);
     }
   }
+  // Acrescenta so as mensagens novas: recriar o historico dentro de uma regiao
+  // aria-live faria o leitor de tela reler a conversa inteira a cada resposta.
+  function syncTranscript() {
+    const target=$('transcript');
+    const rendered=target.children.length;
+    const stale=rendered>state.messages.length||
+      state.messages.slice(0,rendered).some((item,index)=>target.children[index].textContent!==item.content);
+    if(stale)target.replaceChildren();
+    for(const item of state.messages.slice(stale?0:rendered))bubble(item.sender,item.content);
+  }
   function render() {
-    const target=$('transcript');target.replaceChildren();
-    for(const item of state.messages)bubble(item.sender,item.content);
-    renderOptions();inspect();
+    syncTranscript();renderOptions();inspect();
     document.querySelectorAll('.scenario-btn').forEach(button=>{
       button.setAttribute('aria-pressed',String(button.dataset.flow===state.flowId));
     });
