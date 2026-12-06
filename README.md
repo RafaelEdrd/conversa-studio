@@ -63,23 +63,30 @@ Não existe publicação persistente, autenticação administrativa ou operaçã
 
 ```text
 conversa-studio/
-├── index.html
-├── studio.html
-├── app.js
-├── flows.js
-├── studio.js
+├── index.html          simulador de atendimento
+├── studio.html         painel de gestão (ilustrativo)
+├── engine.js           motor puro: transições, prioridade, validação, busca
+├── app.js              simulador: DOM e modo local/backend
+├── studio.js           painel: DOM
+├── flows.js            jornadas fictícias (dados)
 ├── styles.css
 ├── studio.css
 ├── ra-original.png
+├── tests/              testes do motor e dos dados (Node, sem dependências)
+├── scripts/
+│   └── browser_smoke.py   teste de navegador opcional (fora do CI)
+├── package.json        npm test / npm run check
+├── CHANGELOG.md
 ├── README.md
 ├── NOTICE.txt
 ├── SECURITY.md
-└── .github/
-    └── workflows/
-        └── ci.yml
+└── .github/workflows/ci.yml
 ```
 
 A interface utiliza HTML, CSS e JavaScript sem dependências de runtime instaláveis.
+
+As regras de negócio ficam em `engine.js`, que não acessa o DOM nem a rede. O simulador
+e o painel usam o mesmo código que os testes exercitam, em vez de uma cópia da regra.
 
 ## Executar localmente
 
@@ -96,14 +103,42 @@ Acesse:
 
 Não são necessários banco de dados, tokens ou credenciais.
 
-## Validação
+## Testes e validação
 
-O repositório utiliza GitHub Actions para verificar:
+Requer Node.js 22 ou superior. Não há dependências para instalar.
 
-- Presença dos arquivos obrigatórios
-- Sintaxe dos arquivos JavaScript
+```bash
+npm test          # testes de unidade do motor e dos dados
+npm run check     # sintaxe de app.js, engine.js, flows.js e studio.js
+```
 
-Essas verificações não substituem testes funcionais no navegador.
+O que os testes garantem:
+
+- toda opção aponta para um nó existente, todo nó é alcançável e nenhum nó ativo fica sem saída;
+- todo caminho possível de cada jornada termina em estado final, sem ciclo;
+- o recall encerra a triagem e pede atendimento humano em qualquer passo de Serviços,
+  sem oferecer outras opções;
+- a validação de grafo recusa cada tipo de defeito (destino inexistente, nó inalcançável,
+  opção duplicada, mensagem vazia, entre outros);
+- a busca ignora acentos, ordena por termos encontrados e nunca devolve resposta sem fonte.
+
+Os testes foram verificados também por mutação: o motor foi quebrado de propósito em seis
+pontos e cada quebra fez ao menos um teste falhar.
+
+O CI executa a conferência de arquivos obrigatórios, `npm run check` e `npm test`.
+
+### Teste de navegador (opcional)
+
+`scripts/browser_smoke.py` abre o simulador, a busca e o painel em um Chrome real e confere
+o comportamento ponta a ponta, inclusive a regra de acessibilidade do histórico da conversa.
+Não roda no CI, porque exige navegador.
+
+```bash
+pip install playwright
+python scripts/browser_smoke.py --chrome "/caminho/do/chrome"
+```
+
+Sem `--chrome`, o Playwright usa o Chromium que ele mesmo instala (`playwright install chromium`).
 
 ## Limites da demonstração
 
